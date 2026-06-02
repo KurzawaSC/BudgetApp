@@ -1,0 +1,110 @@
+type Query {
+    transactions: [Transaction]
+    userBalance(days: Float): BalanceDto
+}
+
+type Mutation {
+    addTransaction(transactionDTO: TransactionInput!): Transaction
+    updateTransaction(id: ID!, transactionDTO: TransactionInput!): Transaction
+    deleteTransaction(id: ID!): Boolean
+}
+
+type Transaction {
+    id: ID!
+    amount: Float!
+    type: String!
+    tags: String
+    notes: String
+    timestamp: String
+}
+
+type BalanceDto {
+    totalIncome: Float!
+    totalExpense: Float!
+    balance: Float!
+}
+
+# Input type corresponding to the class TransactionDTO
+input TransactionInput {
+    amount: Float!
+    type: String!
+    tags: String
+    notes: String
+}
+
+type User {
+    id: ID!
+    email: String!
+    username: String!
+}
+
+type Group {
+    id: ID!
+    name: String!
+    ownerId: ID!
+}
+
+input GroupInput {
+    name: String!
+}
+
+input GroupTransactionInput {
+    groupId: ID!
+    amount: Float!
+    type: String! # "INCOME" or "EXPENSE"
+    title: String!
+    selectedUserIds: [ID!]
+}
+
+type Membership {
+    id: ID!
+    groupId: ID!
+    userId: ID!
+    userEmail: String!
+}
+
+input MembershipInput {
+    userEmail: String!
+    groupId: ID!
+}
+
+type Debt {
+    id: ID!
+    amount: Float!
+    title: String!
+    paidByDebtor: Boolean!
+    confirmedByCreditor: Boolean!
+    debtor: User!
+    creditor: User!
+    group: Group!
+}
+
+input DebtInput {
+    debtorId: ID!
+    creditorId: ID!
+    groupId: ID!
+    amount: Float!
+    title: String!
+}
+
+extend type Query {
+    groups: [Group!]!
+    myGroups: [Group]
+    groupMembers(groupId: ID!): [Membership!]!
+    groupDebts(groupId: ID!): [Debt!]
+}
+
+extend type Mutation {
+    createGroup(groupDTO: GroupInput!): Group!
+    deleteGroup(id: ID!): Boolean!
+    addMember(membershipDTO: MembershipInput!): Membership!
+    removeMember(membershipId: ID!): Boolean!
+    createDebt(debtDTO: DebtInput!): Debt!
+    deleteDebt(debtId: ID!): Boolean!
+    addGroupTransaction(groupTransactionDTO: GroupTransactionInput!): Boolean
+}
+
+extend type Mutation {
+    markDebtAsPaid(debtId: ID!): Debt!
+    confirmDebtPayment(debtId: ID!): Debt!
+}
